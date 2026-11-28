@@ -19,7 +19,7 @@ namespace Go
 		string Error();
 	}
 	
-	namespace errors
+	namespace Errors
 	{
 		public sealed class ErrorString : Error
 		{
@@ -62,61 +62,43 @@ namespace Go
 	{
 		public delegate Error WalkDirFunc(string path, fs.DirEntry d, Error err);
 		
-		public sealed class FileInfo
+		public interface FileInfo
 		{
 			/// <summary>
 			/// base name of the file
 			/// </summary>
 			/// <returns></returns>
-			public string Name()
-			{
-				return string.Empty;
-			}
+			string Name();
 			
 			/// <summary>
 			/// length in bytes for regular files; system-dependent for others
 			/// </summary>
 			/// <returns></returns>
-			public long Size()
-			{
-				return 0L;
-			}
+			long Size();
 			
 			/// <summary>
 			/// file mode bits
 			/// </summary>
 			/// <returns></returns>
-			public FileMode Mode()
-			{
-				return new FileMode();
-			}
+			FileMode Mode();
 			
 			/// <summary>
 			/// modification time
 			/// </summary>
 			/// <returns></returns>
-			public DateTime ModTime()
-			{
-				return DateTime.MinValue;
-			}
+			DateTime ModTime();
 			
 			/// <summary>
 			/// abbreviation for Mode().IsDir()
 			/// </summary>
 			/// <returns></returns>
-			public bool IsDir()
-			{
-				return false;
-			}
+			bool IsDir();
 			
 			/// <summary>
 			/// underlying data source (can return nil)
 			/// </summary>
 			/// <returns></returns>
-			public object Sys()
-			{
-				return null;
-			}
+			object Sys();			
 		}
 		
 		/// <summary>
@@ -203,26 +185,121 @@ namespace Go
 		
 		public interface DirEntry
 		{
-			// Name returns the name of the file (or subdirectory) described by the entry.
-			// This name is only the final element of the path (the base name), not the entire path.
-			// For example, Name would return "hello.go" not "home/gopher/hello.go".
+			/// <summary>
+			/// Name returns the name of the file (or subdirectory) described by the entry.
+			/// This name is only the final element of the path (the base name), not the entire path.
+			/// For example, Name would return "hello.go" not "home/gopher/hello.go".
+			/// </summary>
+			/// <returns>name of the file (or subdirectory) described by the entry.</returns>
 			string Name();
 			
-			// IsDir reports whether the entry describes a directory.
+			/// <summary>
+			/// IsDir reports whether the entry describes a directory.
+			/// </summary>
+			/// <returns>whether the entry describes a directory.</returns>
 			bool IsDir();
 			
-			// Type returns the type bits for the entry.
-			// The type bits are a subset of the usual FileMode bits, those returned by the FileMode.Type method.
+			/// <summary>
+			/// Type returns the type bits for the entry.
+			/// The type bits are a subset of the usual FileMode bits, those returned by the FileMode.Type method.
+			/// </summary>
+			/// <returns>type bits for the entry.</returns>
 			FileMode Type();
 			
-			// Info returns the FileInfo for the file or subdirectory described by the entry.
-			// The returned FileInfo may be from the time of the original directory read
-			// or from the time of the call to Info. If the file has been removed or renamed
-			// since the directory read, Info may return an error satisfying errors.Is(err, ErrNotExist).
-			// If the entry denotes a symbolic link, Info reports the information about the link itself,
-			// not the link's target.
+			/// <summary>
+			/// Info returns the FileInfo for the file or subdirectory described by the entry.
+			/// The returned FileInfo may be from the time of the original directory read
+			/// or from the time of the call to Info. If the file has been removed or renamed
+			/// since the directory read, Info may return an error satisfying errors.Is(err, ErrNotExist).
+			/// If the entry denotes a symbolic link, Info reports the information about the link itself,
+			/// not the link's target.
+			/// </summary>
+			/// <returns>FileInfo for the file or subdirectory described by the entry.</returns>
 			FileInfo Info();
 		}	
+	}
+	
+	namespace OS
+	{
+		public sealed class FileInfo : fs.FileInfo
+		{
+			/// <summary>
+			/// base name of the file
+			/// </summary>
+			/// <returns>base name of the file</returns>
+			public string Name()
+			{
+				return string.Empty;
+			}
+			
+			/// <summary>
+			/// length in bytes for regular files; system-dependent for others
+			/// </summary>
+			/// <returns>length in bytes for regular files; system-dependent for others</returns>
+			public long Size()
+			{
+				return 0L;
+			}
+			
+			/// <summary>
+			/// file mode bits
+			/// </summary>
+			/// <returns>file mode bits</returns>
+			public fs.FileMode Mode()
+			{
+				return new fs.FileMode();
+			}
+			
+			/// <summary>
+			/// modification time
+			/// </summary>
+			/// <returns>modification time</returns>
+			public DateTime ModTime()
+			{
+				return DateTime.MinValue;
+			}
+			
+			/// <summary>
+			/// abbreviation for Mode().IsDir()
+			/// </summary>
+			/// <returns>whether the entry describes a directory.</returns>
+			public bool IsDir()
+			{
+				return false;
+			}
+			
+			/// <summary>
+			/// underlying data source (can return nil)
+			/// </summary>
+			/// <returns>underlying data source</returns>
+			public object Sys()
+			{
+				return null;
+			}
+		}
+		
+		public sealed class DirEntry : fs.DirEntry
+		{
+			public string Name()
+			{
+				return string.Empty;
+			}
+			
+			public bool IsDir()
+			{
+				return false;
+			}
+			
+			public fs.FileMode Type()
+			{
+				return null;
+			}
+			
+			public fs.FileInfo Info()
+			{
+				return null;
+			}
+		}
 	}
 }
 
