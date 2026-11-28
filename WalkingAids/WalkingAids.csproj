@@ -34,6 +34,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Go.cs" />
     <Compile Include="Java.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Python.cs" />

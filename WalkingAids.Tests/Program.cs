@@ -7,6 +7,9 @@ using Java.Nio.File;
 using OS;
 using os = OS.OS;
 
+using io.fs;
+using path;
+
 namespace WalkingAids
 {
 	class Program
@@ -39,7 +42,7 @@ namespace WalkingAids
 				return base.PreVisitDirectory(dir);
 			}
 			
-			public override FileVisitResult VisitFile(FileInfo file)
+			public override FileVisitResult VisitFile(System.IO.FileInfo file)
 			{
 				Console.WriteLine("VisitFile: {0}", file.FullName);
 				return base.VisitFile(file);
@@ -94,6 +97,23 @@ namespace WalkingAids
 					//Console.WriteLine("      {0}", file);
 				}
 			}
+		}
+		
+		private static _.error WalkDirFunc(string path, io.fs.FileInfo d, _.error err)
+		{
+			Console.WriteLine(path);
+			
+			if(err != null)
+			{
+				Console.Error.WriteLine(err.Error());
+			}
+			
+			return null;
+		}
+		
+		private static void FilePathWalkDirTest()
+		{
+			_.error err = filepath.WalkDir(START_DIR, WalkDirFunc);
 		}
 	}
 }

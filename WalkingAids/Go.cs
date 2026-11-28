@@ -1,0 +1,221 @@
+﻿
+using System;
+using System.IO;
+
+/// <summary>
+/// Package builtin contains Go's predeclared identifiers.
+/// </summary>
+public sealed class _
+{
+	public const int Iota = 0; // Untyped int.
+	
+	public interface error
+	{
+		string Error();
+	}
+}
+
+namespace errors
+{
+	public sealed class errorstring : _.error
+	{
+		private Exception error;
+		
+		internal errorstring(Exception error)
+		{
+			this.error = error;
+		}
+		
+		public string Error()
+		{
+			return string.Format("{0}: {1}", error.GetType().Name, error.Message);
+		}
+	}
+}
+
+namespace path
+{
+	/// <summary>
+	/// Description of FilePath.
+	/// </summary>
+	public sealed class filepath
+	{
+		public delegate _.error WalkFunc(string path, io.fs.FileInfo info, _.error err);
+		
+		public static _.error WalkDir(string root, WalkFunc fn)
+		{
+			return null;
+		}
+	}
+}
+
+namespace io.fs
+{
+	
+	public sealed class FileInfo
+	{
+		/// <summary>
+		/// base name of the file
+		/// </summary>
+		/// <returns></returns>
+		public string Name()
+		{
+			return string.Empty;
+		}
+		
+		/// <summary>
+		/// length in bytes for regular files; system-dependent for others
+		/// </summary>
+		/// <returns></returns>
+		public long Size()
+		{
+			return 0L;
+		}
+		
+		/// <summary>
+		/// file mode bits
+		/// </summary>
+		/// <returns></returns>
+		public FileMode Mode()
+		{
+			return new FileMode();
+		}
+		
+		/// <summary>
+		/// modification time
+		/// </summary>
+		/// <returns></returns>
+		public DateTime ModTime()
+		{
+			return DateTime.MinValue;
+		}
+		
+		/// <summary>
+		/// abbreviation for Mode().IsDir()
+		/// </summary>
+		/// <returns></returns>
+		public bool IsDir()
+		{
+			return false;
+		}
+		
+		/// <summary>
+		/// underlying data source (can return nil)
+		/// </summary>
+		/// <returns></returns>
+		public object Sys()
+		{
+			return null;
+		}
+	}
+	
+	/// <summary>
+	/// A FileMode represents a file's mode and permission bits. The bits have 
+	/// the same definition on all systems, so that information about files 
+	/// can be moved from one system to another portably. Not all bits apply 
+	/// to all systems. The only required bit is ModeDir for directories.
+	/// </summary>
+	public sealed class FileMode
+	{
+		// The single letters are the abbreviations
+		// used by the String method's formatting.
+		public const uint ModeDir			= (uint) 1 << (32 - 1 - _.Iota); // d: is a directory
+		public const uint ModeAppend		= ModeDir + 1;  // a: append-only
+		public const uint ModeExclusive		= ModeDir + 2;  // l: exclusive use
+		public const uint ModeTemporary		= ModeDir + 3;  // T: temporary file; Plan 9 only
+		public const uint ModeSymlink		= ModeDir + 4;  // L: symbolic link
+		public const uint ModeDevice		= ModeDir + 5;  // D: device file
+		public const uint ModeNamedPipe		= ModeDir + 6;  // p: named pipe (FIFO)
+		public const uint ModeSocket		= ModeDir + 7;  // S: Unix domain socket
+		public const uint ModeSetuid 		= ModeDir + 8;  // u: setuid
+		public const uint ModeSetgid 		= ModeDir + 9;  // g: setgid
+		public const uint ModeCharDevice	= ModeDir + 10; // c: Unix character device, when ModeDevice is set
+		public const uint ModeSticky 		= ModeDir + 11;	// t: sticky
+		public const uint ModeIrregular 	= ModeDir + 12; // ?: non-regular file; nothing else is known about this file
+	
+		// Mask for the type bits. For regular files, none will be set.
+		public const uint ModeType = ModeDir | ModeSymlink | ModeNamedPipe | ModeSocket | ModeDevice | ModeCharDevice | ModeIrregular;
+	
+		public const uint ModePerm = 0777; // Unix permission bits
+		
+		private uint m;
+		
+		public FileMode()
+		{
+			m = 0;
+		}
+		
+		public FileMode(uint perm)
+		{
+			m = perm;
+		}
+		
+		/// <summary>
+		/// IsDir reports whether m describes a directory. That is, it tests for the ModeDir bit being set in m.
+		/// </summary>
+		public bool IsDir()
+		{
+			return (m & ModeDir) == ModeDir;
+		}
+		
+		/// <summary>
+		/// IsRegular reports whether m describes a regular file. That is, it tests that no mode type bits are set.
+		/// </summary>
+		public bool IsRegular()
+		{
+			return m == 0;
+		}
+		
+		/// <summary>
+		/// Perm returns the Unix permission bits in m (m & ModePerm).
+		/// </summary>
+		public FileMode Perm()
+		{
+			return new FileMode(m & ModePerm);
+		}
+		
+		/// <summary>
+		/// 
+		/// </summary>
+		public string String()
+		{
+			return m.ToString();
+		}
+		
+		/// <summary>
+		/// Type returns type bits in m (m & ModeType).
+		/// </summary>
+		public FileMode Type()
+		{
+			return new FileMode(m & ModeType);
+		}
+	}
+	
+	public interface DirEntry
+	{
+		// Name returns the name of the file (or subdirectory) described by the entry.
+		// This name is only the final element of the path (the base name), not the entire path.
+		// For example, Name would return "hello.go" not "home/gopher/hello.go".
+		string Name();
+		
+		// IsDir reports whether the entry describes a directory.
+		bool IsDir();
+		
+		// Type returns the type bits for the entry.
+		// The type bits are a subset of the usual FileMode bits, those returned by the FileMode.Type method.
+		FileMode Type();
+		
+		// Info returns the FileInfo for the file or subdirectory described by the entry.
+		// The returned FileInfo may be from the time of the original directory read
+		// or from the time of the call to Info. If the file has been removed or renamed
+		// since the directory read, Info may return an error satisfying errors.Is(err, ErrNotExist).
+		// If the entry denotes a symbolic link, Info reports the information about the link itself,
+		// not the link's target.
+		FileInfo Info();
+	}
+	
+	
+}
+
+
+
