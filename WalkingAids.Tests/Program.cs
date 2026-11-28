@@ -4,11 +4,10 @@ using System.Collections.Generic;
 using System.IO;
 
 using Java.Nio.File;
-using OS;
-using os = OS.OS;
-
-using io.fs;
-using path;
+using Python;
+using Go;
+using fs = Go.IO.FS;
+using filepath = Go.Path.FilePath;
 
 namespace WalkingAids
 {
@@ -83,7 +82,7 @@ namespace WalkingAids
 		
 		private static void OSWalkTest()
 		{
-			foreach(WalkTuple t in os.Walk(START_DIR, TOPDOWN, OnError, FOLLOW_LINKS))
+			foreach(WalkTuple t in OS.Walk(START_DIR, TOPDOWN, OnError, FOLLOW_LINKS))
 			{
 				Console.WriteLine("Directory of {0}", t.DirPath);
 				
@@ -99,7 +98,7 @@ namespace WalkingAids
 			}
 		}
 		
-		private static _.error WalkDirFunc(string path, io.fs.FileInfo d, _.error err)
+		private static _.Error WalkDirFunc(string path, fs.FileInfo d, _.Error err)
 		{
 			Console.WriteLine(path);
 			
@@ -113,7 +112,7 @@ namespace WalkingAids
 		
 		private static void FilePathWalkDirTest()
 		{
-			_.error err = filepath.WalkDir(START_DIR, WalkDirFunc);
+			_.Error err = filepath.WalkDir(START_DIR, WalkDirFunc);
 		}
 	}
 }
