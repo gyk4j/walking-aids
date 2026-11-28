@@ -102,42 +102,53 @@ namespace Go
 		}
 		
 		/// <summary>
+		/// The single letters are the abbreviations
+		/// used by the String method's formatting.
+		/// </summary>
+		public enum FileModes : uint
+		{
+			ModeDir			= (uint) 1 << 32 - 1 - _.Iota, // d: is a directory
+			ModeAppend		= ModeDir >> 1,                // a: append-only
+			ModeExclusive	= ModeDir >> 2,                // l: exclusive use
+			ModeTemporary	= ModeDir >> 3,                // T: temporary file; Plan 9 only
+			ModeSymlink		= ModeDir >> 4,                // L: symbolic link
+			ModeDevice		= ModeDir >> 5,                // D: device file
+			ModeNamedPipe	= ModeDir >> 6,                // p: named pipe (FIFO)
+			ModeSocket		= ModeDir >> 7,                // S: Unix domain socket
+			ModeSetuid 		= ModeDir >> 8,                // u: setuid
+			ModeSetgid 		= ModeDir >> 9,                // g: setgid
+			ModeCharDevice	= ModeDir >> 10,               // c: Unix character device, when ModeDevice is set
+			ModeSticky 		= ModeDir >> 11,               // t: sticky
+			ModeIrregular 	= ModeDir >> 12,               // ?: non-regular file; nothing else is known about this file
+			
+			/// <summary>
+			/// Mask for the type bits. For regular files, none will be set.
+			/// </summary>
+			ModeType 		= ModeDir | ModeSymlink | ModeNamedPipe | ModeSocket | ModeDevice | ModeCharDevice | ModeIrregular,
+		
+			/// <summary>
+			/// Unix permission bits
+			/// </summary>
+			/// <param name="perm"></param>
+			ModePerm 		= 0777,
+		}
+		
+		/// <summary>
 		/// A FileMode represents a file's mode and permission bits. The bits have 
 		/// the same definition on all systems, so that information about files 
 		/// can be moved from one system to another portably. Not all bits apply 
 		/// to all systems. The only required bit is ModeDir for directories.
 		/// </summary>
 		public sealed class FileMode
-		{
-			// The single letters are the abbreviations
-			// used by the String method's formatting.
-			public const uint ModeDir			= (uint) 1 << (32 - 1 - _.Iota); // d: is a directory
-			public const uint ModeAppend		= ModeDir + 1;  // a: append-only
-			public const uint ModeExclusive		= ModeDir + 2;  // l: exclusive use
-			public const uint ModeTemporary		= ModeDir + 3;  // T: temporary file; Plan 9 only
-			public const uint ModeSymlink		= ModeDir + 4;  // L: symbolic link
-			public const uint ModeDevice		= ModeDir + 5;  // D: device file
-			public const uint ModeNamedPipe		= ModeDir + 6;  // p: named pipe (FIFO)
-			public const uint ModeSocket		= ModeDir + 7;  // S: Unix domain socket
-			public const uint ModeSetuid 		= ModeDir + 8;  // u: setuid
-			public const uint ModeSetgid 		= ModeDir + 9;  // g: setgid
-			public const uint ModeCharDevice	= ModeDir + 10; // c: Unix character device, when ModeDevice is set
-			public const uint ModeSticky 		= ModeDir + 11;	// t: sticky
-			public const uint ModeIrregular 	= ModeDir + 12; // ?: non-regular file; nothing else is known about this file
-		
-			// Mask for the type bits. For regular files, none will be set.
-			public const uint ModeType = ModeDir | ModeSymlink | ModeNamedPipe | ModeSocket | ModeDevice | ModeCharDevice | ModeIrregular;
-		
-			public const uint ModePerm = 0777; // Unix permission bits
-			
-			private uint m;
+		{			
+			private FileModes m;
 			
 			public FileMode()
 			{
 				m = 0;
 			}
 			
-			public FileMode(uint perm)
+			public FileMode(FileModes perm)
 			{
 				m = perm;
 			}
@@ -147,7 +158,7 @@ namespace Go
 			/// </summary>
 			public bool IsDir()
 			{
-				return (m & ModeDir) == ModeDir;
+				return (m & FileModes.ModeDir) == FileModes.ModeDir;
 			}
 			
 			/// <summary>
@@ -163,7 +174,7 @@ namespace Go
 			/// </summary>
 			public FileMode Perm()
 			{
-				return new FileMode(m & ModePerm);
+				return new FileMode(m & FileModes.ModePerm);
 			}
 			
 			/// <summary>
@@ -179,7 +190,7 @@ namespace Go
 			/// </summary>
 			public FileMode Type()
 			{
-				return new FileMode(m & ModeType);
+				return new FileMode(m & FileModes.ModeType);
 			}
 		}
 		
