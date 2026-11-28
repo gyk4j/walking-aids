@@ -98,7 +98,19 @@ namespace WalkingAids
 			}
 		}
 		
-		private static Error WalkDirFunc(string path, fs.FileInfo d, Error err)
+		private static Error WalkFunc(string path, fs.FileInfo info, Error err)
+		{
+			Console.WriteLine(path);
+			
+			if(err != null)
+			{
+				Console.Error.WriteLine(err.Error());
+			}
+			
+			return null;
+		}
+		
+		private static Error WalkDirFunc(string path, fs.DirEntry d, Error err)
 		{
 			Console.WriteLine(path);
 			
@@ -112,7 +124,10 @@ namespace WalkingAids
 		
 		private static void FilePathWalkDirTest()
 		{
-			Error err = filepath.WalkDir(START_DIR, WalkDirFunc);
+			Error err;
+			
+			err = filepath.Walk(START_DIR, WalkFunc);
+			err = filepath.WalkDir(START_DIR, WalkDirFunc);
 		}
 	}
 }

@@ -46,7 +46,12 @@ namespace Go
 		{
 			public delegate Error WalkFunc(string path, fs.FileInfo info, Error err);
 			
-			public static Error WalkDir(string root, WalkFunc fn)
+			public static Error Walk(string root, WalkFunc fn)
+			{
+				return null;
+			}
+			
+			public static Error WalkDir(string root, fs.WalkDirFunc fn)
 			{
 				return null;
 			}
@@ -55,6 +60,7 @@ namespace Go
 	
 	namespace IO.FS
 	{
+		public delegate Error WalkDirFunc(string path, fs.DirEntry d, Error err);
 		
 		public sealed class FileInfo
 		{
