@@ -12,16 +12,16 @@ namespace Go
 	public sealed class _
 	{
 		public const int Iota = 0; // Untyped int.
-		
-		public interface Error
-		{
-			string Error();
-		}
+	}
+	
+	public interface Error
+	{
+		string Error();
 	}
 	
 	namespace errors
 	{
-		public sealed class ErrorString : _.Error
+		public sealed class ErrorString : Error
 		{
 			private Exception error;
 			
@@ -44,9 +44,9 @@ namespace Go
 		/// </summary>
 		public sealed class FilePath
 		{
-			public delegate _.Error WalkFunc(string path, fs.FileInfo info, _.Error err);
+			public delegate Error WalkFunc(string path, fs.FileInfo info, Error err);
 			
-			public static _.Error WalkDir(string root, WalkFunc fn)
+			public static Error WalkDir(string root, WalkFunc fn)
 			{
 				return null;
 			}
